@@ -38,7 +38,7 @@ workflows come with an iOS port):
 - `Android build check` (build + tests), `Test APK` (the "Test build"
   pre-release, `-PtestBuild=true`: `com.gooseco.intervaltimer.test`, "Interval
   Timer Test", test key cached in Actions)
-- `Release launch check`: runs a 30 s x 2 timer with a 5 s rest on the R8 build in an emulator.
+- `Release launch check`: runs a 30 s x 2 timer with a 10 s rest on the R8 build in an emulator.
   `.github/scripts/app_launch_steps.sh` taps by button text and content
   description, so keep it in step when labels change
 - `Screenshots` / `Store screenshots`: debug demo scenes from `Demo.kt`
