@@ -159,3 +159,18 @@ fun clock(ms: Long): String {
     val secs = (ms.coerceAtLeast(0) + 999) / 1000
     return "%d:%02d".format(secs / 60, secs % 60)
 }
+
+/**
+ * The next interval or rest length, in seconds, for one tap of + ([up]) or −:
+ * 5 s steps up to a minute, 15 s steps up to 5 minutes, then 30 s steps.
+ * A value off the grid snaps onto it. Never below 0.
+ */
+fun stepTime(secs: Int, up: Boolean): Int {
+    val step = if (up) {
+        when { secs < 60 -> 5; secs < 300 -> 15; else -> 30 }
+    } else {
+        when { secs <= 60 -> 5; secs <= 300 -> 15; else -> 30 }
+    }
+    val next = if (up) (secs / step + 1) * step else ((secs + step - 1) / step - 1) * step
+    return next.coerceAtLeast(0)
+}

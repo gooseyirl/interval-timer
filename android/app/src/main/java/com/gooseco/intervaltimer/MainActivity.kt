@@ -43,8 +43,8 @@ class MainActivity : AppCompatActivity() {
 
     private val prefs by lazy { getSharedPreferences("interval_timer", MODE_PRIVATE) }
 
-    private var minutes = 0
-    private var seconds = 30
+    /** Interval length in seconds. */
+    private var intervalSecs = 30
     private var sets = 10
     /** Rest between sets in seconds, 0 = off. */
     private var restSecs = 0
@@ -71,20 +71,16 @@ class MainActivity : AppCompatActivity() {
         // Made now so the beeps are loaded well before the first 3.
         feedback = Feedback(this)
 
-        minutes = prefs.getInt("minutes", 0).coerceIn(0, MAX_MINUTES)
-        seconds = prefs.getInt("seconds", 30).coerceIn(0, 59)
+        intervalSecs = prefs.getInt("interval", 30).coerceIn(MIN_INTERVAL_SECS, MAX_INTERVAL_SECS)
         sets = prefs.getInt("sets", 10).coerceIn(1, MAX_SETS)
         restSecs = prefs.getInt("rest", 0).coerceIn(0, MAX_REST_SECS)
-        if (minutes == 0 && seconds == 0) seconds = 30
 
-        stepper(binding.minPlus) { changeMinutes(+1) }
-        stepper(binding.minMinus) { changeMinutes(-1) }
-        stepper(binding.secPlus) { changeSeconds(+SECONDS_STEP) }
-        stepper(binding.secMinus) { changeSeconds(-SECONDS_STEP) }
+        stepper(binding.timePlus) { changeInterval(up = true) }
+        stepper(binding.timeMinus) { changeInterval(up = false) }
         stepper(binding.setsPlus) { changeSets(+1) }
         stepper(binding.setsMinus) { changeSets(-1) }
-        stepper(binding.restPlus) { changeRest(+SECONDS_STEP) }
-        stepper(binding.restMinus) { changeRest(-SECONDS_STEP) }
+        stepper(binding.restPlus) { changeRest(up = true) }
+        stepper(binding.restMinus) { changeRest(up = false) }
 
         binding.start.setOnClickListener { startRun() }
         binding.pause.setOnClickListener { onPauseButton() }
@@ -112,17 +108,8 @@ class MainActivity : AppCompatActivity() {
 
     // ----- setup -----
 
-    private fun changeMinutes(by: Int) {
-        minutes = (minutes + by).coerceIn(0, MAX_MINUTES)
-        if (minutes == 0 && seconds == 0) seconds = SECONDS_STEP
-        saveSetup()
-    }
-
-    private fun changeSeconds(by: Int) {
-        var total = minutes * 60 + seconds + by
-        total = total.coerceIn(SECONDS_STEP, MAX_MINUTES * 60 + 59)
-        minutes = total / 60
-        seconds = total % 60
+    private fun changeInterval(up: Boolean) {
+        intervalSecs = stepTime(intervalSecs, up).coerceIn(MIN_INTERVAL_SECS, MAX_INTERVAL_SECS)
         saveSetup()
     }
 
@@ -131,27 +118,25 @@ class MainActivity : AppCompatActivity() {
         saveSetup()
     }
 
-    private fun changeRest(by: Int) {
-        restSecs = (restSecs + by).coerceIn(0, MAX_REST_SECS)
+    private fun changeRest(up: Boolean) {
+        restSecs = stepTime(restSecs, up).coerceIn(0, MAX_REST_SECS)
         saveSetup()
     }
 
     private fun saveSetup() {
-        prefs.edit().putInt("minutes", minutes).putInt("seconds", seconds).putInt("sets", sets)
+        prefs.edit().putInt("interval", intervalSecs).putInt("sets", sets)
             .putInt("rest", restSecs).apply()
         renderSetup()
     }
 
     private fun renderSetup() {
-        binding.minutes.text = "%02d".format(minutes)
-        binding.seconds.text = "%02d".format(seconds)
+        binding.interval.text = clock(intervalSecs * 1000L)
         binding.sets.text = sets.toString()
         binding.rest.text = if (restSecs == 0) getString(R.string.rest_off) else clock(restSecs * 1000L)
-        val totalSecs = (minutes * 60 + seconds).toLong() * sets + restSecs.toLong() * (sets - 1)
+        val totalSecs = intervalSecs.toLong() * sets + restSecs.toLong() * (sets - 1)
         binding.total.text = getString(R.string.total, clock(totalSecs * 1000))
-        binding.minMinus.isEnabled = minutes > 0
-        binding.minPlus.isEnabled = minutes < MAX_MINUTES
-        binding.secMinus.isEnabled = minutes * 60 + seconds > SECONDS_STEP
+        binding.timeMinus.isEnabled = intervalSecs > MIN_INTERVAL_SECS
+        binding.timePlus.isEnabled = intervalSecs < MAX_INTERVAL_SECS
         binding.setsMinus.isEnabled = sets > 1
         binding.setsPlus.isEnabled = sets < MAX_SETS
         binding.restMinus.isEnabled = restSecs > 0
@@ -185,7 +170,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun startRun() {
         frozen = false
-        val t = IntervalTimer((minutes * 60 + seconds) * 1000L, sets, restSecs * 1000L)
+        val t = IntervalTimer(intervalSecs * 1000L, sets, restSecs * 1000L)
         t.start(now())
         timer = t
         handler.removeCallbacks(tick)
@@ -310,12 +295,11 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun openDemo(scene: Demo.Scene) {
-        minutes = scene.minutes
-        seconds = scene.seconds
+        intervalSecs = scene.intervalSecs
         sets = scene.sets
         restSecs = scene.restSecs
         val at = scene.elapsedMs ?: return
-        val t = IntervalTimer((minutes * 60 + seconds) * 1000L, sets, restSecs * 1000L)
+        val t = IntervalTimer(intervalSecs * 1000L, sets, restSecs * 1000L)
         t.restore(IntervalTimer.Snapshot(at, running = false, lastMs = at, done = at >= t.totalMs), now())
         timer = t
         frozen = !scene.paused
@@ -372,8 +356,8 @@ class MainActivity : AppCompatActivity() {
 
     companion object {
         private const val TICK_MS = 50L
-        private const val SECONDS_STEP = 5
-        private const val MAX_MINUTES = 59
+        private const val MIN_INTERVAL_SECS = 5
+        private const val MAX_INTERVAL_SECS = 60 * 60
         private const val MAX_SETS = 99
         private const val MAX_REST_SECS = 10 * 60
     }

@@ -3,8 +3,8 @@
 ## Project
 
 Interval Timer: Paul's personal Android interval timer (not on the stores yet).
-Set an interval (min:sec, 5 s steps, hold +/- to repeat) and a number of sets
-(1 to 99) and an optional rest between sets (Off or 5 s to 10 min, 5 s steps;
+Set an interval (one +/- stepper: 5 s steps to 1 min, 15 s to 5 min, then 30 s, `stepTime`; hold to repeat) and a number of sets
+(1 to 99) and an optional rest between sets (Off or up to 10 min, same steps;
 Paul asked for it as an option, e.g. 10 s on / 5 s off), all remembered in
 prefs. Start runs a 3-2-1 countdown, then the sets (back to back when rest is
 off, never a rest after the last set). Each interval end: one beep + one buzz.

@@ -14,7 +14,6 @@ tap_many() {  # tap_many "Content description" N
 }
 has_text() { dump; python3 .github/scripts/ui_find.py ui.xml text "$1" >/dev/null; }
 
-tap_many "Fewer minutes" 60
 tap_many "Fewer sets" 100
 tap_many "More sets" 1
 tap_many "More rest" 2
@@ -35,7 +34,7 @@ adb shell input tap $P
 shot countdown
 sleep 4
 shot set1
-has_text "Set 1 of 2" && echo "RESULT set1: showing" || { echo "RESULT set1: MISSING"; FAILED=1; }
+has_text "Set 1 of 2|SET 1 OF 2" && echo "RESULT set1: showing" || { echo "RESULT set1: MISSING"; FAILED=1; }
 
 tap_text "Pause"
 sleep 3
@@ -44,7 +43,7 @@ shot paused
 tap_text "Resume"
 rested=0
 for i in $(seq 1 30); do
-  has_text "Rest ·" && { [ "$rested" = 0 ] && shot rest; rested=1; }
+  has_text "Rest ·|REST ·" && { [ "$rested" = 0 ] && shot rest; rested=1; }
   has_text "Done" && break
   sleep 1
 done

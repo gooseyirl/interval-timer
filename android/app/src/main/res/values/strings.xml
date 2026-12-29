@@ -9,8 +9,6 @@
     <string name="done_summary_rest">%1$d × %2$s, %3$s rest</string>
     <string name="more_rest">More rest</string>
     <string name="less_rest">Less rest</string>
-    <string name="min">min</string>
-    <string name="sec">sec</string>
     <string name="start">Start</string>
     <string name="pause">Pause</string>
     <string name="resume">Resume</string>
@@ -26,10 +24,8 @@
     <string name="stop_title">Stop the timer?</string>
     <string name="stop_yes">Yes, stop</string>
     <string name="stop_no">Keep going</string>
-    <string name="more_minutes">More minutes</string>
-    <string name="fewer_minutes">Fewer minutes</string>
-    <string name="more_seconds">More seconds</string>
-    <string name="fewer_seconds">Fewer seconds</string>
+    <string name="longer">Longer interval</string>
+    <string name="shorter">Shorter interval</string>
     <string name="more_sets">More sets</string>
     <string name="fewer_sets">Fewer sets</string>
 </resources>

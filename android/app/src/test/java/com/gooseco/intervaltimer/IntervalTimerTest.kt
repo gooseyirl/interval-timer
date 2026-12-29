@@ -194,6 +194,39 @@ class RestTest {
     }
 }
 
+class StepTimeTest {
+    @Test
+    fun stepsGetBiggerForLongerTimes() {
+        assertEquals(10, stepTime(5, up = true))
+        assertEquals(60, stepTime(55, up = true))
+        assertEquals(75, stepTime(60, up = true))
+        assertEquals(330, stepTime(300, up = true))
+        assertEquals(55, stepTime(60, up = false))
+        assertEquals(60, stepTime(75, up = false))
+        assertEquals(285, stepTime(300, up = false))
+        assertEquals(300, stepTime(330, up = false))
+        assertEquals(0, stepTime(5, up = false))
+        assertEquals(0, stepTime(0, up = false))
+        assertEquals(5, stepTime(0, up = true))
+    }
+
+    @Test
+    fun offGridValuesSnap() {
+        assertEquals(75, stepTime(62, up = true))
+        assertEquals(60, stepTime(62, up = false))
+        assertEquals(35, stepTime(33, up = true))
+        assertEquals(30, stepTime(33, up = false))
+    }
+
+    @Test
+    fun upThenDownComesBack() {
+        var s = 5
+        val seen = mutableListOf(s)
+        while (s < 3600) { s = stepTime(s, up = true); seen += s }
+        while (s > 5) { s = stepTime(s, up = false); assertEquals(seen[seen.size - 2], s); seen.removeAt(seen.size - 1) }
+    }
+}
+
 class ClockTest {
     @Test
     fun formatsAndRoundsUp() {

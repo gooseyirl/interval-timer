@@ -45,80 +45,29 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
-                android:gravity="center"
+                android:gravity="center_vertical"
                 android:orientation="horizontal">
 
-                <LinearLayout
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:gravity="center_horizontal"
-                    android:orientation="vertical">
-
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/minPlus"
-                        style="@style/Stepper"
-                        android:contentDescription="@string/more_minutes"
-                        android:text="+" />
-
-                    <TextView
-                        android:id="@+id/minutes"
-                        style="@style/Value"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        tools:text="00" />
-
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/minMinus"
-                        style="@style/Stepper"
-                        android:contentDescription="@string/fewer_minutes"
-                        android:text="−" />
-
-                    <TextView
-                        style="@style/Small"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="@string/min" />
-                </LinearLayout>
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/timeMinus"
+                    style="@style/Stepper"
+                    android:contentDescription="@string/shorter"
+                    android:text="−" />
 
                 <TextView
+                    android:id="@+id/interval"
                     style="@style/Value"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginHorizontal="8dp"
-                    android:layout_marginBottom="20dp"
-                    android:text=":" />
+                    android:layout_marginHorizontal="20dp"
+                    android:minEms="3"
+                    tools:text="0:45" />
 
-                <LinearLayout
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:gravity="center_horizontal"
-                    android:orientation="vertical">
-
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/secPlus"
-                        style="@style/Stepper"
-                        android:contentDescription="@string/more_seconds"
-                        android:text="+" />
-
-                    <TextView
-                        android:id="@+id/seconds"
-                        style="@style/Value"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        tools:text="30" />
-
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/secMinus"
-                        style="@style/Stepper"
-                        android:contentDescription="@string/fewer_seconds"
-                        android:text="−" />
-
-                    <TextView
-                        style="@style/Small"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="@string/sec" />
-                </LinearLayout>
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/timePlus"
+                    style="@style/Stepper"
+                    android:contentDescription="@string/longer"
+                    android:text="+" />
             </LinearLayout>
 
             <TextView
