@@ -1,0 +1,134 @@
+package com.gooseco.intervaltimer
+
+import com.gooseco.intervaltimer.IntervalTimer.Event
+import com.gooseco.intervaltimer.IntervalTimer.Phase
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class IntervalTimerTest {
+
+    /** Runs the timer from 0 to [until] in [step] ms ticks, collecting events with their times. */
+    private fun run(timer: IntervalTimer, until: Long, step: Long = 50): List<Pair<Long, Event>> {
+        val events = mutableListOf<Pair<Long, Event>>()
+        timer.start(0)
+        var now = 0L
+        while (now <= until) {
+            timer.update(now)?.let { events += now to it }
+            now += step
+        }
+        return events
+    }
+
+    @Test
+    fun countdownThenEverySetThenFinished() {
+        val timer = IntervalTimer(intervalMs = 10_000, sets = 3)
+        val events = run(timer, until = 40_000)
+        assertEquals(
+            listOf(
+                0L to Event.Count(3),
+                1000L to Event.Count(2),
+                2000L to Event.Count(1),
+                3000L to Event.Go,
+                13_000L to Event.SetEnded(1),
+                23_000L to Event.SetEnded(2),
+                33_000L to Event.Finished,
+            ),
+            events,
+        )
+        assertTrue(timer.isDone)
+        assertEquals(Phase.DONE, timer.phase(50_000))
+    }
+
+    @Test
+    fun oneSetHasNoSetEndedOnlyFinished() {
+        val events = run(IntervalTimer(5_000, 1), until = 10_000).map { it.second }
+        assertEquals(listOf(Event.Count(3), Event.Count(2), Event.Count(1), Event.Go, Event.Finished), events)
+    }
+
+    @Test
+    fun displayValues() {
+        val timer = IntervalTimer(30_000, 4)
+        timer.start(1_000_000)
+        assertEquals(Phase.COUNTDOWN, timer.phase(1_000_000))
+        assertEquals(3, timer.countdownNumber(1_000_000))
+        assertEquals(1, timer.countdownNumber(1_002_999))
+        assertEquals(30_000, timer.remainingInSet(1_002_000))
+        assertEquals(Phase.RUNNING, timer.phase(1_003_000))
+        assertEquals(1, timer.currentSet(1_003_000))
+        assertEquals(30_000, timer.remainingInSet(1_003_000))
+        assertEquals(20_000, timer.remainingInSet(1_013_000))
+        assertEquals(2, timer.currentSet(1_033_000))
+        assertEquals(4, timer.currentSet(1_122_999))
+        assertEquals(4, timer.currentSet(1_200_000))
+        assertEquals(0, timer.remainingInSet(1_200_000))
+    }
+
+    @Test
+    fun pauseStopsTheClock() {
+        val timer = IntervalTimer(10_000, 2)
+        timer.start(0)
+        timer.update(0)
+        timer.update(5_000)
+        timer.pause(5_000) // 2 s into set 1
+        assertTrue(timer.isPaused)
+        assertNull(timer.update(60_000))
+        assertEquals(8_000, timer.remainingInSet(60_000))
+        timer.resume(60_000)
+        assertFalse(timer.isPaused)
+        assertEquals(8_000, timer.remainingInSet(60_000))
+        assertEquals(Event.SetEnded(1), timer.update(68_000))
+        assertEquals(Event.Finished, timer.update(78_000))
+    }
+
+    @Test
+    fun lateUpdateFiresOneEventNotABurst() {
+        val timer = IntervalTimer(1_000, 5)
+        timer.start(0)
+        timer.update(0)
+        // Skips straight past Count(2), Count(1), Go and two set ends.
+        assertEquals(Event.SetEnded(2), timer.update(5_500))
+        assertNull(timer.update(5_600))
+        // Skips past the end.
+        assertEquals(Event.Finished, timer.update(100_000))
+        assertNull(timer.update(100_100))
+    }
+
+    @Test
+    fun snapshotRestoresMidRun() {
+        val timer = IntervalTimer(10_000, 3)
+        timer.start(0)
+        timer.update(0)
+        timer.update(7_000)
+        val snap = timer.snapshot(7_000)
+
+        val again = IntervalTimer(10_000, 3)
+        again.restore(snap, now = 500_000) // a new process, a new clock base
+        assertEquals(6_000, again.remainingInSet(500_000))
+        assertNull(again.update(500_000))
+        assertEquals(Event.SetEnded(1), again.update(506_000))
+    }
+
+    @Test
+    fun restartAfterFinishing() {
+        val timer = IntervalTimer(2_000, 1)
+        run(timer, until = 10_000)
+        assertTrue(timer.isDone)
+        timer.start(20_000)
+        assertFalse(timer.isDone)
+        assertEquals(Event.Count(3), timer.update(20_000))
+    }
+}
+
+class ClockTest {
+    @Test
+    fun formatsAndRoundsUp() {
+        assertEquals("1:30", clock(90_000))
+        assertEquals("0:01", clock(1))
+        assertEquals("0:00", clock(0))
+        assertEquals("0:30", clock(29_001))
+        assertEquals("59:59", clock(3_599_000))
+    }
+}

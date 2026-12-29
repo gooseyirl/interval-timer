@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Interval Timer</string>
+    <string name="interval">Interval</string>
+    <string name="sets">Sets</string>
+    <string name="min">min</string>
+    <string name="sec">sec</string>
+    <string name="start">Start</string>
+    <string name="pause">Pause</string>
+    <string name="resume">Resume</string>
+    <string name="stop">Stop</string>
+    <string name="again">Go again</string>
+    <string name="back_to_setup">Change time or sets</string>
+    <string name="get_ready">Get ready</string>
+    <string name="set_of">Set %1$d of %2$d</string>
+    <string name="done">Done</string>
+    <string name="done_summary">%1$d × %2$s</string>
+    <string name="total">Total %1$s</string>
+    <string name="paused_note">Paused</string>
+    <string name="stop_title">Stop the timer?</string>
+    <string name="stop_yes">Yes, stop</string>
+    <string name="stop_no">Keep going</string>
+    <string name="more_minutes">More minutes</string>
+    <string name="fewer_minutes">Fewer minutes</string>
+    <string name="more_seconds">More seconds</string>
+    <string name="fewer_seconds">Fewer seconds</string>
+    <string name="more_sets">More sets</string>
+    <string name="fewer_sets">Fewer sets</string>
+</resources>

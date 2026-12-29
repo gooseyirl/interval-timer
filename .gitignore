@@ -1,0 +1,48 @@
+# Android
+*.iml
+.gradle/
+.idea/
+local.properties
+*.apk
+*.aar
+*.aab
+*.ap_
+*.dex
+*.class
+bin/
+gen/
+out/
+build/
+release/
+.externalNativeBuild
+.cxx/
+proguard/
+captures/
+android/app/release/
+
+# Keystore files — never commit these
+*.jks
+*.keystore
+*keystore*
+
+
+# General
+*.log
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+desktop.ini
+google-services.json
+*.hprof
+
+# Play service account keys
+*service-account*.json
+play-*.json
+
+# App Store Connect API keys
+*.p8
+__pycache__/

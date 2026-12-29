@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="bg">#FF141A22</color>
+    <color name="panel">#FF232C38</color>
+    <color name="text">#FFFFFFFF</color>
+    <color name="text_dim">#FFB4BECB</color>
+    <!-- Phases of a run -->
+    <color name="go">#FF34D399</color>
+    <color name="ready">#FFFBBF24</color>
+    <color name="done">#FF60A5FA</color>
+    <color name="on_go">#FF06281C</color>
+</resources>
