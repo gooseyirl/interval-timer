@@ -122,6 +122,78 @@ class IntervalTimerTest {
     }
 }
 
+class RestTest {
+
+    @Test
+    fun tenOnFiveOff() {
+        val timer = IntervalTimer(intervalMs = 10_000, sets = 3, restMs = 5_000)
+        assertEquals(3_000L + 3 * 10_000 + 2 * 5_000, timer.totalMs)
+        val events = mutableListOf<Pair<Long, Event>>()
+        timer.start(0)
+        var now = 0L
+        while (now <= 60_000) {
+            timer.update(now)?.let { events += now to it }
+            now += 50
+        }
+        assertEquals(
+            listOf(
+                0L to Event.Count(3),
+                1000L to Event.Count(2),
+                2000L to Event.Count(1),
+                3000L to Event.Go,
+                13_000L to Event.SetEnded(1),
+                18_000L to Event.RestEnded(1),
+                28_000L to Event.SetEnded(2),
+                33_000L to Event.RestEnded(2),
+                43_000L to Event.Finished, // no rest after the last set
+            ),
+            events,
+        )
+    }
+
+    @Test
+    fun displayDuringRest() {
+        val timer = IntervalTimer(10_000, 3, restMs = 5_000)
+        timer.start(0)
+        assertEquals(Phase.RUNNING, timer.phase(12_000))
+        assertEquals(1_000, timer.remainingInSet(12_000))
+        assertEquals(Phase.REST, timer.phase(13_000))
+        assertEquals(1, timer.currentSet(13_000))
+        assertEquals(5_000, timer.remainingInSet(13_000))
+        assertEquals(2_000, timer.remainingInSet(16_000))
+        assertEquals(Phase.RUNNING, timer.phase(18_000))
+        assertEquals(2, timer.currentSet(18_000))
+        assertEquals(10_000, timer.remainingInSet(18_000))
+        assertEquals(3, timer.currentSet(40_000))
+        assertEquals(Phase.RUNNING, timer.phase(42_999))
+        assertEquals(Phase.DONE, timer.phase(43_000))
+    }
+
+    @Test
+    fun noRestNeverShowsRest() {
+        val timer = IntervalTimer(10_000, 3)
+        timer.start(0)
+        var now = 0L
+        while (now < timer.totalMs) {
+            assertTrue(timer.phase(now) != Phase.REST)
+            now += 250
+        }
+    }
+
+    @Test
+    fun pauseDuringRest() {
+        val timer = IntervalTimer(10_000, 2, restMs = 5_000)
+        timer.start(0)
+        timer.update(0); timer.update(14_000)
+        timer.pause(14_000)
+        assertNull(timer.update(100_000))
+        assertEquals(4_000, timer.remainingInSet(100_000))
+        timer.resume(100_000)
+        assertEquals(Event.RestEnded(1), timer.update(104_000))
+        assertEquals(Event.Finished, timer.update(114_000))
+    }
+}
+
 class ClockTest {
     @Test
     fun formatsAndRoundsUp() {

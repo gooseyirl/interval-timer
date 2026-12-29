@@ -1,9 +1,9 @@
 A simple interval timer that you can hear and feel.
 
-Set the interval and how many sets you want, then tap Start.
+Set the interval and how many sets you want, and a rest between sets if you like (say 10 seconds on, 5 off). Then tap Start.
 
 • A 3, 2, 1 countdown gets you ready.
-• Every time an interval ends you get a beep and a vibration, and the next set starts straight away.
+• Every time an interval ends you get a beep and a vibration, then the rest counts down, or the next set starts straight away if rest is off.
 • After the last set: a triple beep and a triple vibration, so you know you're done.
 
 Big numbers you can read from across the room. Hold + or − to change the time fast. Your last time and sets are remembered. The screen stays on while the timer runs, and it pauses if you leave the app, so it never runs on without you.

@@ -3,6 +3,12 @@
     <string name="app_name">Interval Timer</string>
     <string name="interval">Interval</string>
     <string name="sets">Sets</string>
+    <string name="rest">Rest between sets</string>
+    <string name="rest_off">Off</string>
+    <string name="resting">Rest · next set %1$d of %2$d</string>
+    <string name="done_summary_rest">%1$d × %2$s, %3$s rest</string>
+    <string name="more_rest">More rest</string>
+    <string name="less_rest">Less rest</string>
     <string name="min">min</string>
     <string name="sec">sec</string>
     <string name="start">Start</string>
