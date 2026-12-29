@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Interval Timer's own launch-check steps (sourced by launch_check.sh after
-# the first launch): sets a 5 second interval x 2 sets, runs it through the
+# the first launch): sets a 30 second interval x 2 sets (long enough for slow
+# emulator screen dumps), runs it through the
 # 3-2-1 and both sets to Done, tries Pause/Resume and Back mid-run, and checks
 # the screen stays portrait when the phone is turned. Uses shot, check, dump,
 # tap_text and FAILED.
@@ -14,11 +15,10 @@ tap_many() {  # tap_many "Content description" N
 has_text() { dump; python3 .github/scripts/ui_find.py ui.xml text "$1" >/dev/null; }
 
 tap_many "Fewer minutes" 60
-tap_many "Fewer seconds" 15
 tap_many "Fewer sets" 100
 tap_many "More sets" 1
 shot setup
-has_text "Total 0:10" && echo "RESULT setup: 5 s x 2" || { echo "RESULT setup: WRONG TOTAL"; FAILED=1; }
+has_text "Total 1:00" && echo "RESULT setup: 30 s x 2" || { echo "RESULT setup: WRONG TOTAL"; FAILED=1; }
 
 # Turned sideways it must stay portrait.
 adb shell settings put system accelerometer_rotation 0
@@ -27,10 +27,12 @@ sleep 2
 shot turned
 adb shell settings put system user_rotation 0
 
-tap_text "Start"
+# The 3-2-1 lasts 3 s and a screen dump can take that long, so it's only shot, not checked.
+dump
+P=$(python3 .github/scripts/ui_find.py ui.xml text "Start")
+adb shell input tap $P
 shot countdown
-has_text "Get ready" && echo "RESULT countdown: showing" || { echo "RESULT countdown: MISSING"; FAILED=1; }
-sleep 3
+sleep 4
 shot set1
 has_text "Set 1 of 2" && echo "RESULT set1: showing" || { echo "RESULT set1: MISSING"; FAILED=1; }
 
@@ -39,7 +41,7 @@ sleep 3
 has_text "Resume" && echo "RESULT pause: paused" || { echo "RESULT pause: DID NOT PAUSE"; FAILED=1; }
 shot paused
 tap_text "Resume"
-sleep 12
+for i in $(seq 1 20); do has_text "Done" && break; sleep 3; done
 shot done
 has_text "Done" && echo "RESULT done: finished" || { echo "RESULT done: DID NOT FINISH"; FAILED=1; }
 check run

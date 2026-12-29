@@ -6,11 +6,18 @@
     android:layout_height="match_parent"
     android:background="@color/bg">
 
-    <!-- Setup: interval length and number of sets -->
-    <ScrollView
+    <!-- Setup: interval length and number of sets; Start is pinned below
+         the scrolling part so it's always on screen -->
+    <LinearLayout
         android:id="@+id/setup"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
+        android:orientation="vertical">
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
         android:fillViewport="true">
 
         <LinearLayout
@@ -31,7 +38,7 @@
                 style="@style/Label"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="40dp"
+                android:layout_marginTop="28dp"
                 android:text="@string/interval" />
 
             <LinearLayout
@@ -118,7 +125,7 @@
                 style="@style/Label"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="36dp"
+                android:layout_marginTop="28dp"
                 android:text="@string/sets" />
 
             <LinearLayout
@@ -158,21 +165,19 @@
                 android:layout_marginTop="28dp"
                 tools:text="Total 5:00" />
 
-            <Space
-                android:layout_width="0dp"
-                android:layout_height="0dp"
-                android:layout_weight="1"
-                android:minHeight="24dp" />
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/start"
-                style="@style/BigButton"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="24dp"
-                android:text="@string/start" />
         </LinearLayout>
     </ScrollView>
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/start"
+            style="@style/BigButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="24dp"
+            android:layout_marginTop="8dp"
+            android:layout_marginBottom="24dp"
+            android:text="@string/start" />
+    </LinearLayout>
 
     <!-- Running: countdown, then the sets, then done -->
     <LinearLayout
@@ -198,7 +203,7 @@
             android:layout_width="match_parent"
             android:layout_height="0dp"
             android:layout_weight="1"
-            android:autoSizeMaxTextSize="200sp"
+            android:autoSizeMaxTextSize="170sp"
             android:autoSizeMinTextSize="40sp"
             android:autoSizeTextType="uniform"
             android:fontFeatureSettings="tnum"
