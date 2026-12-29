@@ -16,7 +16,7 @@ on:
         required: false
         default: ''
   push:
-    branches: ['main', 'claude/**']
+    branches: ['claude/**']
     paths: ['android/**', '.github/workflows/launch-check.yml', '.github/scripts/launch_check.sh', '.github/scripts/app_launch_steps.sh']
 
 permissions:

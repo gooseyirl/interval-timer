@@ -28,9 +28,23 @@ cd android
 ./gradlew assembleRelease
 ```
 
-Cloud sessions can't reach dl.google.com, so use the workflows: `Android build
-check` (build + tests), `Test APK` (publishes the "Test build" pre-release,
-`-PtestBuild=true`: `com.gooseco.intervaltimer.test`, "Interval Timer Test",
-signed with a test key cached in Actions) and `Release launch check` (runs a
-5 s x 2 timer on the R8 build in an emulator, `.github/scripts/app_launch_steps.sh`
-taps by button text, so keep it in step when labels change). Never commit keys.
+Cloud sessions can't reach dl.google.com, so use the workflows. It has Paul's
+standard Android pipeline set (see `.github/PIPELINES.md`; shared files are
+identical across his app repos, per-app values in `.github/app.env`; the iOS
+workflows come with an iOS port):
+
+- `Android build check` (build + tests), `Test APK` (the "Test build"
+  pre-release, `-PtestBuild=true`: `com.gooseco.intervaltimer.test`, "Interval
+  Timer Test", test key cached in Actions)
+- `Release launch check`: runs a 5 s x 2 timer on the R8 build in an emulator.
+  `.github/scripts/app_launch_steps.sh` taps by button text and content
+  description, so keep it in step when labels change
+- `Screenshots` / `Store screenshots`: debug demo scenes from `Demo.kt`
+  (`--es demo <scene>`), store set committed to `android/play/screenshots/phone/`
+- `Release to Google Play`, `Promote to production`, `Update Play store
+  listing` (text in `android/play/listing/en-GB/`), `Pull store listings`.
+  Setup in `.github/PLAY_RELEASE_SETUP.md`. Bump `versionCode`/`versionName`
+  in `android/app/build.gradle.kts` before each release. Never commit keys.
+
+Regenerate the Play icon and feature graphic with
+`node tools/make_store_graphics.js android/play` (Playwright).

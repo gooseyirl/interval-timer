@@ -1,0 +1,1 @@
+Set the time and the sets. A beep and a buzz at the end of every interval.

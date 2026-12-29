@@ -38,6 +38,9 @@ class MainActivity : AppCompatActivity() {
     private var timer: IntervalTimer? = null
     private var stopDialogShowing = false
 
+    /** A debug demo scene is showing: the run is frozen but drawn as if running. */
+    private var frozen = false
+
     private val prefs by lazy { getSharedPreferences("interval_timer", MODE_PRIVATE) }
 
     private var minutes = 0
@@ -95,6 +98,9 @@ class MainActivity : AppCompatActivity() {
         })
 
         savedInstanceState?.let { restore(it) }
+        if (BuildConfig.DEBUG && savedInstanceState == null) {
+            intent.getStringExtra("demo")?.let { Demo.scenes[it] }?.let { openDemo(it) }
+        }
         renderSetup()
         render()
     }
@@ -164,6 +170,7 @@ class MainActivity : AppCompatActivity() {
     // ----- the run -----
 
     private fun startRun() {
+        frozen = false
         val t = IntervalTimer((minutes * 60 + seconds) * 1000L, sets)
         t.start(now())
         timer = t
@@ -173,6 +180,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun onPauseButton() {
+        frozen = false
         val t = timer ?: return
         when {
             t.isDone -> startRun() // "Go again"
@@ -260,11 +268,12 @@ class MainActivity : AppCompatActivity() {
                 binding.bigTime.setText(R.string.done)
             }
         }
-        binding.paused.visibility = if (t.isPaused) View.VISIBLE else View.INVISIBLE
+        val paused = t.isPaused && !frozen
+        binding.paused.visibility = if (paused) View.VISIBLE else View.INVISIBLE
         binding.pause.setText(
             when {
                 t.isDone -> R.string.again
-                t.isPaused -> R.string.resume
+                paused -> R.string.resume
                 else -> R.string.pause
             }
         )
@@ -274,6 +283,17 @@ class MainActivity : AppCompatActivity() {
     private fun keepScreenOn(on: Boolean) {
         if (on) window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         else window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+    }
+
+    private fun openDemo(scene: Demo.Scene) {
+        minutes = scene.minutes
+        seconds = scene.seconds
+        sets = scene.sets
+        val at = scene.elapsedMs ?: return
+        val t = IntervalTimer((minutes * 60 + seconds) * 1000L, sets)
+        t.restore(IntervalTimer.Snapshot(at, running = false, lastMs = at, done = at >= t.totalMs), now())
+        timer = t
+        frozen = !scene.paused
     }
 
     // ----- lifecycle -----
